@@ -1,0 +1,41 @@
+# Programmes course
+
+Appli (PWA) des programmes d'entraînement course à pied de la famille. Chaque coureur voit uniquement son programme ; le coach voit tout le monde et importe les séances préparées avec Claude.
+
+## Mise en route (une seule fois)
+
+1. **Firebase** : console.firebase.google.com > Ajouter un projet (ex. `programmes-course`), Analytics inutile.
+2. **Authentication** > Commencer > activer **E-mail/Mot de passe**.
+3. **Firestore Database** > Créer (mode production, région `eur3` ou `europe-west1`).
+4. **Règles** : coller `firestore.rules` en remplaçant `COACH_EMAIL` par l'e-mail du coach, puis Publier.
+5. **Paramètres du projet** > Vos applications > Web (`</>`) > copier la config dans `config.js`, et mettre l'e-mail du coach dans `COACH_EMAIL`.
+6. **Authentication** > Paramètres > Domaines autorisés : ajouter `hakdace.github.io`.
+7. **GitHub Pages** : Settings > Pages > Deploy from a branch > `main` / root.
+
+## Utilisation
+
+- Chaque proche ouvre l'appli, crée son compte (prénom, e-mail, mot de passe) et apparaît dans la vue coach.
+- Le coach choisit le coureur > **Importer des séances** > colle le bloc JSON donné par Claude.
+- Le coureur coche ses séances, note son ressenti (1-5) et laisse un mot au coach.
+
+## Format d'import
+
+```json
+{
+  "coureur": "Prénom",
+  "profil": { "nom": "Prénom", "niveau": "débutant" },
+  "seances": [
+    { "id": "2027-01-05", "date": "2027-01-05", "semaine": "S1 · Découverte", "type": "facile",
+      "km": 4, "titre": "Footing", "cible": "< 140 bpm", "consignes": "Allure où tu peux parler." }
+  ],
+  "supprimer": ["2027-01-03"]
+}
+```
+
+`type` : `facile`, `ld`, `fartlek`, `soutenu`, `long`, `trail`. Une séance avec un `id` existant est remplacée.
+
+## Données Firestore
+
+- `coureurs/{uid}` : nom, niveau, e-mail
+- `coureurs/{uid}/seances/{id}` : écrites par le coach
+- `coureurs/{uid}/suivi/{id}` : fait, ressenti, note (écrits par le coureur)

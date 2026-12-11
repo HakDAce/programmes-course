@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Programmes course</title>
+<meta name="theme-color" content="#1c1b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Course">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Style : fond blanc, bandeau charbon, accent orange. Mode sombre automatique. */
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#1c1b1a;--mute:#6b665f;--card:#f4f1ec;--line:#e3ded6;
+--band:#1c1b1a;--bandink:#f2efe9;--acc:#ff5a1f;
+--facile:#4f6b80;--qualite:#ff5a1f;--long:#8a5a3c;--ld:#c98a00}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+--bg:#141312;--ink:#f2efe9;--mute:#a39d94;--card:#1f1d1b;--line:#2e2b28;--band:#0b0a0a;
+--facile:#7f9db3;--long:#c48a63;--ld:#f2b632}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(16px,4vw,env(safe-area-inset-left))}
+header{background:var(--band);color:var(--bandink);padding-top:max(22px,env(safe-area-inset-top))}
+header h1{font-size:clamp(32px,6vw,46px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #4a4540;background:transparent;color:var(--bandink)}
+header p{margin:4px 0 16px;color:#b9b2a8}
+#who{display:flex;gap:8px;overflow-x:auto;padding-bottom:16px}
+#who button{flex:none;min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid #4a4540;background:transparent;color:var(--bandink);font-weight:600;text-align:left}
+#who button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#who small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.coachbar{display:flex;gap:8px;flex-wrap:wrap;padding-top:14px}
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:18px 10px}
+.weeknav h2{font-size:clamp(26px,4.5vw,34px);text-align:center}
+.weeknav .sub{text-align:center;color:var(--mute);font-size:15px}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;flex:none}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.bar{flex:1;height:12px;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.prog b{font-family:"Barlow Condensed";font-size:22px;white-space:nowrap}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding-bottom:20px}
+.day{background:var(--card);border-radius:12px;padding:8px;min-height:150px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.day.today{border-color:var(--acc)}
+.day .d{font-size:13px;color:var(--mute);font-weight:600}
+.day .d b{display:block;font-family:"Barlow Condensed";font-size:24px;color:var(--ink);line-height:1}
+.rest{margin-top:auto;font-size:13px;color:var(--mute)}
+.s{all:unset;cursor:pointer;display:block;border-radius:10px;padding:8px;background:var(--bg);border-left:6px solid var(--t);min-height:44px;box-sizing:border-box}
+.s:focus-visible{outline:3px solid var(--acc)}
+.s .k{font-family:"Barlow Condensed";font-weight:700;font-size:22px;line-height:1}
+.s .ty{font-size:13px;color:var(--mute)}
+.s.done{background:var(--t);color:#fff}.s.done .ty{color:#fff;opacity:.9}
+.s.done .k::after{content:" ✓"}
+@media(max-width:760px){#days{grid-template-columns:minmax(0,1fr)}.day{min-height:0;flex-direction:row;align-items:center;flex-wrap:wrap}.day .d{width:56px}.day .s{flex:1}.rest{margin:0}}
+.blocs{padding-block:24px 40px;border-top:1px solid var(--line)}
+.blocs h3{font-size:24px;margin-bottom:12px}
+.wk{all:unset;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr) 96px;align-items:center;gap:10px;padding:6px 4px;border-radius:8px;width:100%;box-sizing:border-box}
+.wk:focus-visible{outline:3px solid var(--acc)}
+.wk[aria-current=true]{background:var(--card)}
+.wk span{font-weight:600}
+.wk .track{height:16px}
+.wk u{display:block;height:100%;background:var(--line);border-radius:6px;overflow:hidden}
+.wk u i{display:block;height:100%;background:var(--acc)}
+.wk em{font-style:normal;font-size:14px;color:var(--mute);text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--t);margin-right:6px;vertical-align:-1px}
+.msgbox{padding:40px 0;color:var(--mute);text-align:center}
+.login{max-width:420px;margin:0 auto;padding:40px 0;display:grid;gap:12px}
+.login h2{font-size:30px}
+.field,textarea{width:100%;font:16px Barlow,sans-serif;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+textarea{min-height:90px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.primary,.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.link{background:none;border:0;color:var(--acc);font-weight:600;min-height:44px;text-decoration:underline}
+.err{color:#d43c1a}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+.dh{padding:18px 20px;background:var(--t,var(--band));color:#fff}
+.dh .ty{font-size:14px;opacity:.9}
+.dh h3{font-size:32px}
+.db{padding:16px 20px 20px;display:grid;gap:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.facts div{background:var(--card);border-radius:10px;padding:8px 10px}
+.facts small{display:block;color:var(--mute);font-size:13px}
+.facts b{font-size:17px}
+.cons{white-space:pre-line}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stars button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-weight:700}
+.stars button.on{background:var(--ink);color:var(--bg)}
+.status{font-size:14px;color:var(--mute);min-height:20px}
+.coachnote{background:var(--card);border-radius:10px;padding:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><h1>Programmes course</h1><button id="logout" hidden>Se déconnecter</button></div>
+<p id="hsub">Ton programme, semaine par semaine. Touche une séance pour la cocher.</p>
+<div id="who" role="group" aria-label="Coureur"></div>
+</div></header>
+
+<main class="wrap">
+<p class="msgbox" id="configMsg" hidden>Configuration manquante : remplis le fichier config.js avec la config Firebase.</p>
+<p class="msgbox" id="status">Chargement…</p>
+
+<form class="login" id="loginView" hidden>
+<h2 id="lTitle">Connexion</h2>
+<input class="field" id="prenom" placeholder="Ton prénom" autocomplete="given-name" hidden>
+<input class="field" id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+<input class="field" id="pwd" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password" required minlength="6">
+<button class="btn primary" type="submit" id="lGo">Se connecter</button>
+<p class="status" id="loginMsg"></p>
+<button class="link" type="button" id="lSwitch">Première fois ? Créer mon compte</button>
+<button class="link" type="button" id="lReset">Mot de passe oublié</button>
+</form>
+
+<section id="app" hidden>
+<div class="coachbar" id="coachbar" hidden>
+<button class="btn primary" id="bImport">Importer des séances</button>
+<button class="btn" id="bProfil">Prénom et niveau</button>
+</div>
+<div class="weeknav">
+<button class="nav" id="prev" aria-label="Semaine précédente">‹</button>
+<div><h2 id="wtitle"></h2><div class="sub" id="wsub"></div></div>
+<button class="nav" id="next" aria-label="Semaine suivante">›</button>
+</div>
+<div class="prog"><div class="bar"><i id="wbar" style="width:0"></i></div><b id="wkm"></b></div>
+<div id="days"></div>
+<p class="msgbox" id="empty" hidden>Pas encore de séance ici. Ton programme arrive : le coach le prépare.</p>
+<section class="blocs" id="blocs">
+<h3>Le programme en un coup d'œil</h3>
+<div id="weeks"></div>
+<div class="legend"><span style="--t:var(--facile)">Facile</span><span style="--t:var(--ld)">Lignes droites, fartlek</span><span style="--t:var(--qualite)">Soutenu</span><span style="--t:var(--long)">Sortie longue, trail</span></div>
+</section>
+</section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt">
+<div class="dh" id="dh"><div class="ty" id="dty"></div><h3 id="dt"></h3></div>
+<div class="db">
+<div class="facts" id="dfacts"></div>
+<div class="cons" id="dcons"></div>
+<div id="runnerZone" class="db" style="padding:0">
+<div class="row"><button class="btn" id="bfait">Marquer comme faite</button></div>
+<div><div style="font-weight:600;margin-bottom:6px">Ressenti (1 = très dur, 5 = facile)</div><div class="row stars" id="stars"></div></div>
+<div><label for="note" style="font-weight:600">Note pour le coach</label><textarea id="note" placeholder="Sensations, douleur, météo…"></textarea></div>
+</div>
+<div id="coachZone" class="coachnote" hidden></div>
+<div class="row" style="justify-content:space-between"><span class="status" id="dstat"></span><button class="btn" id="bclose">Fermer</button></div>
+</div>
+</dialog>
+
+<dialog id="imp" aria-labelledby="it">
+<div class="dh"><div class="ty" id="iWho"></div><h3 id="it">Importer des séances</h3></div>
+<div class="db">
+<p style="margin:0">Colle ici le bloc donné par Claude. Les séances avec le même identifiant sont remplacées.</p>
+<textarea id="iTxt" style="min-height:180px;font-family:ui-monospace,monospace;font-size:14px" spellcheck="false"></textarea>
+<div class="row" style="justify-content:space-between"><span class="status" id="iStat"></span><span class="row"><button class="btn" id="iClose">Fermer</button><button class="btn primary" id="iGo">Importer</button></span></div>
+</div>
+</dialog>
+
+<dialog id="prof" aria-labelledby="pt">
+<div class="dh"><h3 id="pt">Prénom et niveau</h3></div>
+<div class="db">
+<input class="field" id="pNom" placeholder="Prénom">
+<input class="field" id="pNiv" placeholder="Niveau (ex. débutant, 10 km, trail)">
+<div class="row" style="justify-content:space-between"><span class="status" id="pStat"></span><span class="row"><button class="btn" id="pClose">Fermer</button><button class="btn primary" id="pGo">Enregistrer</button></span></div>
+</div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cfg=window.FIREBASE_CONFIG||{};
+if(!cfg.apiKey||cfg.apiKey.startsWith("COLLE")){$("configMsg").hidden=false;$("status").hidden=true;throw new Error("config manquante")}
+firebase.initializeApp(cfg);
+const auth=firebase.auth(),fs=firebase.firestore();
+fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const COACH=String(window.COACH_EMAIL||"").trim().toLowerCase();
+
+// --- Outils ---
+const TYPES={facile:["Footing facile","var(--facile)"],ld:["Lignes droites","var(--ld)"],fartlek:["Fartlek","var(--ld)"],soutenu:["Soutenu","var(--qualite)"],long:["Sortie longue","var(--long)"],trail:["Trail","var(--long)"]};
+const JOURS=["lun","mar","mer","jeu","ven","sam","dim"];
+const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const pd=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)};
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const mon=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const typ=t=>TYPES[t]||[t||"Séance","var(--facile)"];
+const km=s=>Number(s.km)||0;
+const fmt=n=>(Math.round(n*10)/10).toString().replace(".",",");
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const today=()=>ds(new Date());
+
+let me=null,coach=false,coureurs=[],cur=null,seances=[],suivi={},monday=null,open=null,unsubAll=[],unsubCur=[];
+
+// --- Connexion ---
+let signup=false;
+function setMode(s){signup=s;$("prenom").hidden=!s;$("prenom").required=s;$("lTitle").textContent=s?"Créer mon compte":"Connexion";
+  $("lGo").textContent=s?"Créer mon compte":"Se connecter";$("lSwitch").textContent=s?"J'ai déjà un compte":"Première fois ? Créer mon compte";
+  $("pwd").autocomplete=s?"new-password":"current-password";$("loginMsg").textContent=""}
+$("lSwitch").onclick=()=>setMode(!signup);
+$("loginView").onsubmit=async e=>{
+  e.preventDefault();const em=$("email").value.trim(),pw=$("pwd").value;$("loginMsg").className="status";$("loginMsg").textContent=signup?"Création…":"Connexion…";
+  try{
+    if(signup){const c=await auth.createUserWithEmailAndPassword(em,pw);
+      await fs.collection("coureurs").doc(c.user.uid).set({nom:$("prenom").value.trim().slice(0,40),email:em.toLowerCase(),inscrit:Date.now()},{merge:true})}
+    else await auth.signInWithEmailAndPassword(em,pw);
+  }catch(err){$("loginMsg").className="status err";const c=err.code||"";
+    $("loginMsg").textContent=/email-already/.test(c)?"Ce compte existe déjà : connecte-toi.":/weak-password/.test(c)?"Mot de passe trop court (6 caractères min.).":/invalid|wrong|not-found|credential/.test(c)?"E-mail ou mot de passe incorrect.":"Impossible : "+(err.message||c)}
+};
+$("lReset").onclick=async()=>{const em=$("email").value.trim();if(!em){$("loginMsg").textContent="Écris d'abord ton e-mail.";return}
+  try{await auth.sendPasswordResetEmail(em);$("loginMsg").textContent="E-mail de réinitialisation envoyé."}catch(e){$("loginMsg").textContent="Envoi impossible : vérifie l'e-mail."}};
+$("logout").onclick=()=>auth.signOut();
+
+auth.onAuthStateChanged(u=>{
+  [...unsubAll,...unsubCur].forEach(f=>f());unsubAll=[];unsubCur=[];
+  me=u;$("status").hidden=true;$("loginView").hidden=!!u;$("app").hidden=!u;$("logout").hidden=!u;$("who").innerHTML="";
+  if(!u){setMode(false);return}
+  coach=!!COACH&&String(u.email||"").toLowerCase()===COACH;
+  $("coachbar").hidden=!coach;
+  $("hsub").textContent=coach?"Vue coach : choisis un coureur. Toi seul vois tout le monde.":"Ton programme, semaine par semaine. Touche une séance pour la cocher.";
+  const err=e=>showMsg(e.code==="permission-denied"?"Accès refusé : vérifie les règles Firestore (fichier firestore.rules).":"Données indisponibles : "+(e.message||e.code));
+  if(coach){
+    let first=true;
+    fs.collection("coureurs").doc(u.uid).set({email:String(u.email||"").toLowerCase()},{merge:true}).catch(()=>{});
+    unsubAll.push(fs.collection("coureurs").onSnapshot(s=>{coureurs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ordre??99)-(b.ordre??99)||String(a.nom).localeCompare(String(b.nom)));
+      if(first||!coureurs.find(c=>c.id===cur)){first=false;const sv=ls.get("coureur");select(coureurs.find(c=>c.id===sv)?sv:coureurs[0]?.id)}
+      renderWho();if(!coureurs.length)showMsg("Aucun coureur pour l'instant. Chaque proche crée son compte depuis l'appli et apparaît ici.")},err));
+  }else{
+    unsubAll.push(fs.collection("coureurs").doc(u.uid).onSnapshot(d=>{
+      if(!d.exists&&!d.metadata.fromCache)fs.collection("coureurs").doc(u.uid).set({email:String(u.email||"").toLowerCase(),inscrit:Date.now()},{merge:true}).catch(()=>{});
+      coureurs=[{id:u.uid,...(d.exists?d.data():{})}];renderWho();if(cur!==u.uid)select(u.uid)},err));
+  }
+});
+function showMsg(t){$("empty").hidden=false;$("empty").textContent=t;$("blocs").hidden=true}
+
+// --- Données d'un coureur ---
+function select(id){
+  unsubCur.forEach(f=>f());unsubCur=[];if(!id)return;cur=id;if(coach)ls.set("coureur",id);
+  seances=[];suivi={};monday=null;let a=0,b=0;
+  const go=()=>{if(a&&b){if(!monday)pickWeek();render()}};
+  const err=e=>showMsg(e.code==="permission-denied"?"Accès refusé à ce programme (règles Firestore).":"Données indisponibles.");
+  unsubCur.push(fs.collection("coureurs").doc(id).collection("seances").onSnapshot(s=>{seances=s.docs.map(d=>({id:d.id,...d.data()}));a=1;go()},err));
+  unsubCur.push(fs.collection("coureurs").doc(id).collection("suivi").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());suivi=o;b=1;go();if(open&&$("dlg").open)dlgState()},err));
+  renderWho();
+}
+const mine=()=>seances.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ordre||0)-(b.ordre||0));
+function pickWeek(){const l=mine(),t=mon(new Date());if(!l.length){monday=t;return}
+  const f=mon(pd(l[0].date)),z=mon(pd(l[l.length-1].date));monday=t<f?f:t>z?z:t}
+const nom=c=>c.nom||c.email||"Nouveau coureur";
+function renderWho(){
+  $("who").innerHTML=coureurs.map(c=>`<button data-id="${esc(c.id)}" aria-pressed="${c.id===cur}">${esc(nom(c))}<small>${esc(c.niveau||(c.nom?"":"en attente de programme"))}</small></button>`).join("");
+}
+function render(){
+  if(!monday)return;const list=mine(),end=add(monday,6),t=today();
+  $("empty").hidden=!!list.length;$("empty").textContent=coach?"Pas encore de séance pour ce coureur. Importe le bloc donné par Claude.":"Pas encore de séance ici. Ton programme arrive : le coach le prépare.";
+  $("blocs").hidden=!list.length;
+  $("wtitle").textContent=`Semaine du ${monday.getDate()} ${MOIS[monday.getMonth()]} au ${end.getDate()} ${MOIS[end.getMonth()]}`;
+  const wk=list.filter(s=>s.date>=ds(monday)&&s.date<=ds(end));
+  $("wsub").textContent=wk.find(s=>s.semaine)?.semaine||(wk.length?"":"Pas de séance prévue");
+  const tot=wk.reduce((a,s)=>a+km(s),0),dn=wk.filter(s=>suivi[s.id]?.fait).reduce((a,s)=>a+km(s),0);
+  $("wbar").style.width=tot?Math.round(dn/tot*100)+"%":"0";$("wkm").textContent=tot?`${fmt(dn)} / ${fmt(tot)} km`:"";
+  $("days").innerHTML=Array.from({length:7},(_,i)=>{const d=add(monday,i),k=ds(d),ss=wk.filter(s=>s.date===k);
+    return `<div class="day${k===t?" today":""}"><div class="d">${JOURS[i]}<b>${d.getDate()}</b></div>${ss.length?ss.map(card).join(""):'<div class="rest">Repos</div>'}</div>`}).join("");
+  const g={};list.forEach(s=>{const m=ds(mon(pd(s.date)));(g[m]=g[m]||[]).push(s)});
+  const keys=Object.keys(g).sort(),max=Math.max(1,...keys.map(k=>g[k].reduce((a,s)=>a+km(s),0)));
+  $("weeks").innerHTML=keys.map(k=>{const ss=g[k],to=ss.reduce((a,s)=>a+km(s),0),d0=ss.filter(s=>suivi[s.id]?.fait).reduce((a,s)=>a+km(s),0),d=pd(k);
+    return `<button class="wk" data-w="${k}" aria-current="${k===ds(monday)}"><span>${d.getDate()} ${MOIS[d.getMonth()]}</span><div class="track"><u style="width:${to/max*100}%"><i style="width:${to?d0/to*100:0}%"></i></u></div><em>${fmt(d0)} / ${fmt(to)} km</em></button>`}).join("");
+}
+function card(s){const[t,c]=typ(s.type),f=suivi[s.id]?.fait;
+  return `<button class="s${f?" done":""}" style="--t:${c}" data-s="${esc(s.id)}"><div class="k">${s.km?esc(fmt(km(s)))+" km":esc(s.duree||"")}</div><div class="ty">${esc(s.titre||t)}</div></button>`}
+
+// --- Fiche séance ---
+function openS(id){const s=seances.find(x=>x.id===id);if(!s)return;open=s;const[t,c]=typ(s.type),d=pd(s.date);
+  $("dh").style.setProperty("--t",c);$("dty").textContent=`${t} · ${JOURS[(d.getDay()+6)%7]} ${d.getDate()} ${MOIS[d.getMonth()]}`;$("dt").textContent=s.titre||t;
+  $("dfacts").innerHTML=[["Distance",s.km?fmt(km(s))+" km":""],["Durée",s.duree],["Cible",s.cible]].filter(x=>x[1]).map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("");
+  $("dcons").textContent=s.consignes||"";$("note").value=suivi[s.id]?.note||"";$("dstat").textContent="";
+  const own=cur===me?.uid;$("runnerZone").hidden=!own;$("coachZone").hidden=own;dlgState();$("dlg").showModal()}
+function dlgState(){const u=suivi[open.id]||{};
+  if(cur!==me?.uid){$("coachZone").textContent=u.fait?`Faite ✓${u.ressenti?" · ressenti "+u.ressenti+"/5":""}${u.note?"\nNote : "+u.note:""}`:"Pas encore faite.";$("coachZone").style.whiteSpace="pre-line";return}
+  $("bfait").classList.toggle("on",!!u.fait);$("bfait").textContent=u.fait?"Faite ✓":"Marquer comme faite";
+  $("stars").innerHTML=[1,2,3,4,5].map(n=>`<button data-r="${n}" class="${u.ressenti===n?"on":""}" aria-label="Ressenti ${n}">${n}</button>`).join("")}
+let busy=false;
+async function save(p){if(!open||busy||cur!==me?.uid)return;busy=true;$("dstat").textContent="Enregistrement…";
+  const id=open.id,next={...(suivi[id]||{}),...p,maj:Date.now()};
+  try{await fs.collection("coureurs").doc(cur).collection("suivi").doc(id).set(next);suivi[id]=next;$("dstat").textContent="Enregistré";dlgState();render()}
+  catch(e){$("dstat").textContent="Pas enregistré : "+(e.code==="permission-denied"?"accès refusé.":"réessaie.")}busy=false}
+
+// --- Import coach ---
+$("bImport").onclick=()=>{const c=coureurs.find(x=>x.id===cur);if(!c){return}$("iWho").textContent="Pour "+nom(c);$("iStat").textContent="";$("iTxt").value="";$("imp").showModal()};
+$("iGo").onclick=async()=>{
+  let j;try{j=JSON.parse($("iTxt").value)}catch(e){$("iStat").textContent="Bloc illisible : recopie-le en entier.";return}
+  const c=coureurs.find(x=>x.id===cur);if(!c)return;
+  if(j.coureur&&c.nom&&String(j.coureur).toLowerCase()!==String(c.nom).toLowerCase()){$("iStat").textContent=`Ce bloc est pour ${j.coureur}, pas pour ${c.nom}. Change de coureur.`;return}
+  const list=Array.isArray(j.seances)?j.seances:[],del=Array.isArray(j.supprimer)?j.supprimer:[];
+  const ok=s=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s.date||"");if(list.some(s=>!ok(s))){$("iStat").textContent="Une séance n'a pas de date valide.";return}
+  const ref=fs.collection("coureurs").doc(cur),b=fs.batch();
+  list.forEach((s,i)=>{const{id,...d}=s;b.set(ref.collection("seances").doc(String(id||s.date)),d)});
+  del.forEach(id=>b.delete(ref.collection("seances").doc(String(id))));
+  if(j.profil&&typeof j.profil==="object")b.set(ref,{...(j.profil.nom?{nom:String(j.profil.nom)}:{}),...(j.profil.niveau?{niveau:String(j.profil.niveau)}:{})},{merge:true});
+  $("iStat").textContent="Import…";
+  try{await b.commit();$("iStat").textContent=`${list.length} séance(s) importée(s)${del.length?`, ${del.length} supprimée(s)`:""}.`;monday=null;pickWeek();render()}
+  catch(e){$("iStat").textContent="Import refusé : "+(e.code==="permission-denied"?"vérifie l'e-mail coach dans les règles.":(e.message||e.code))}
+};
+$("iClose").onclick=()=>$("imp").close();
+$("bProfil").onclick=()=>{const c=coureurs.find(x=>x.id===cur);if(!c)return;$("pNom").value=c.nom||"";$("pNiv").value=c.niveau||"";$("pStat").textContent="";$("prof").showModal()};
+$("pGo").onclick=async()=>{try{await fs.collection("coureurs").doc(cur).set({nom:$("pNom").value.trim().slice(0,40),niveau:$("pNiv").value.trim().slice(0,60)},{merge:true});$("prof").close()}catch(e){$("pStat").textContent="Pas enregistré."}};
+$("pClose").onclick=()=>$("prof").close();
+
+// --- Événements ---
+document.addEventListener("click",e=>{
+  const w=e.target.closest("#who button");if(w){select(w.dataset.id);return}
+  const s=e.target.closest("[data-s]");if(s){openS(s.dataset.s);return}
+  const k=e.target.closest("[data-w]");if(k){monday=pd(k.dataset.w);render();scrollTo({top:0,behavior:"smooth"});return}
+  const r=e.target.closest("[data-r]");if(r)save({ressenti:Number(r.dataset.r)});
+});
+$("prev").onclick=()=>{if(monday){monday=add(monday,-7);render()}};
+$("next").onclick=()=>{if(monday){monday=add(monday,7);render()}};
+$("bfait").onclick=()=>save({fait:!(suivi[open.id]?.fait)});
+$("note").onchange=()=>save({note:$("note").value.slice(0,1000)});
+$("bclose").onclick=()=>$("dlg").close();
+document.addEventListener("keydown",e=>{if(document.querySelector("dialog[open]")||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+rules_version = '2';
+// Règles Firestore de l'appli Programmes course.
+// Remplace COACH_EMAIL par l'e-mail de ton compte coach (le même que dans config.js),
+// puis colle tout dans Firebase > Firestore Database > Règles > Publier.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isCoach() { return signedIn() && request.auth.token.email == "COACH_EMAIL"; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Profil d'un coureur : lui-même et le coach
+    match /coureurs/{uid} {
+      allow read: if isMe(uid) || isCoach();
+      allow create, update: if isMe(uid) || isCoach();
+      allow delete: if isCoach();
+
+      // Séances : écrites par le coach seulement, lues par le coureur
+      match /seances/{id} {
+        allow read: if isMe(uid) || isCoach();
+        allow write: if isCoach();
+      }
+      // Suivi (fait, ressenti, note) : écrit par le coureur, lu par le coach
+      match /suivi/{id} {
+        allow read: if isMe(uid) || isCoach();
+        allow write: if isMe(uid);
+      }
+    }
+  }
+}
