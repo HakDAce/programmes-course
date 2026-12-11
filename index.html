@@ -190,7 +190,6 @@ firebase.initializeApp(cfg);
 const auth=firebase.auth(),fs=firebase.firestore();
 fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-const COACH=String(window.COACH_EMAIL||"").trim().toLowerCase();
 
 // --- Outils ---
 const TYPES={facile:["Footing facile","var(--facile)"],ld:["Lignes droites","var(--ld)"],fartlek:["Fartlek","var(--ld)"],soutenu:["Soutenu","var(--qualite)"],long:["Sortie longue","var(--long)"],trail:["Trail","var(--long)"]};
@@ -228,11 +227,13 @@ $("lReset").onclick=async()=>{const em=$("email").value.trim();if(!em){$("loginM
   try{await auth.sendPasswordResetEmail(em);$("loginMsg").textContent="E-mail de réinitialisation envoyé."}catch(e){$("loginMsg").textContent="Envoi impossible : vérifie l'e-mail."}};
 $("logout").onclick=()=>auth.signOut();
 
-auth.onAuthStateChanged(u=>{
+auth.onAuthStateChanged(async u=>{
   [...unsubAll,...unsubCur].forEach(f=>f());unsubAll=[];unsubCur=[];
   me=u;$("status").hidden=true;$("loginView").hidden=!!u;$("app").hidden=!u;$("logout").hidden=!u;$("who").innerHTML="";
   if(!u){setMode(false);return}
-  coach=!!COACH&&String(u.email||"").toLowerCase()===COACH;
+  // Coach = le compte autorisé par les règles Firestore à lire la liste de tous les coureurs
+  try{await fs.collection("coureurs").limit(1).get({source:"server"});coach=true}catch(e){coach=false}
+  if(me!==u)return;
   $("coachbar").hidden=!coach;
   $("hsub").textContent=coach?"Vue coach : choisis un coureur. Toi seul vois tout le monde.":"Ton programme, semaine par semaine. Touche une séance pour la cocher.";
   const err=e=>showMsg(e.code==="permission-denied"?"Accès refusé : vérifie les règles Firestore (fichier firestore.rules).":"Données indisponibles : "+(e.message||e.code));

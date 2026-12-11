@@ -7,8 +7,8 @@ Appli (PWA) des programmes d'entraînement course à pied de la famille. Chaque 
 1. **Firebase** : console.firebase.google.com > Ajouter un projet (ex. `programmes-course`), Analytics inutile.
 2. **Authentication** > Commencer > activer **E-mail/Mot de passe**.
 3. **Firestore Database** > Créer (mode production, région `eur3` ou `europe-west1`).
-4. **Règles** : coller `firestore.rules` en remplaçant `COACH_EMAIL` par l'e-mail du coach, puis Publier.
-5. **Paramètres du projet** > Vos applications > Web (`</>`) > copier la config dans `config.js`, et mettre l'e-mail du coach dans `COACH_EMAIL`.
+4. **Règles** : coller `firestore.rules` en remplaçant `COACH_EMAIL` par l'e-mail du coach, puis Publier. L'appli reconnaît le coach grâce à ces règles : l'e-mail n'apparaît pas dans le dépôt public.
+5. **Paramètres du projet** > Vos applications > Web (`</>`) > copier la config dans `config.js`.
 6. **Authentication** > Paramètres > Domaines autorisés : ajouter `hakdace.github.io`.
 7. **GitHub Pages** : Settings > Pages > Deploy from a branch > `main` / root.
 

@@ -1,13 +1,10 @@
-// Configuration Firebase (valeurs publiques, données protégées par les règles Firestore : voir firestore.rules)
-// Firebase > Paramètres du projet > Vos applications > Config : colle les valeurs ici.
+// Configuration Firebase du projet programme-course (valeurs publiques, données protégées par les règles Firestore : voir firestore.rules)
+// Le compte coach est défini uniquement dans les règles Firestore (pas ici, le dépôt est public).
 window.FIREBASE_CONFIG = {
-  apiKey: "COLLE_ICI_TON_API_KEY",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyC6Ctav6Ja91o_bILGq8FsxtaKDc1kNyq0",
+  authDomain: "programme-course.firebaseapp.com",
+  projectId: "programme-course",
+  storageBucket: "programme-course.firebasestorage.app",
+  messagingSenderId: "20063173211",
+  appId: "1:20063173211:web:50eed4a822eb3459955d7e"
 };
-// E-mail du compte coach : il voit tous les coureurs et importe les séances.
-// Doit être le même que dans firestore.rules.
-window.COACH_EMAIL = "COLLE_ICI_TON_EMAIL";
