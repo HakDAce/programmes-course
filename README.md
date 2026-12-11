@@ -26,13 +26,16 @@ Appli (PWA) des programmes d'entraînement course à pied de la famille. Chaque 
   "profil": { "nom": "Prénom", "niveau": "débutant" },
   "seances": [
     { "id": "2027-01-05", "date": "2027-01-05", "semaine": "S1 · Découverte", "type": "facile",
-      "km": 4, "titre": "Footing", "cible": "< 140 bpm", "consignes": "Allure où tu peux parler." }
+      "km": 4, "titre": "Footing", "allure": "6:00-6:30", "cible": "< 140 bpm", "terrain": "Plat",
+      "but": "Pourquoi cette séance", "consignes": "Allure où tu peux parler." }
   ],
   "supprimer": ["2027-01-03"]
 }
 ```
 
-`type` : `facile`, `ld`, `fartlek`, `soutenu`, `long`, `trail`. Une séance avec un `id` existant est remplacée.
+`type` : `facile`, `ld`, `fartlek`, `soutenu`, `long`, `trail`. Champs facultatifs : `allure` (sert à estimer la durée), `duree`, `dplus` (m), `terrain`, `but`. Une séance avec un `id` existant est remplacée.
+
+Difficulté ressentie : 1 = facile, 5 = très dur.
 
 ## Données Firestore
 

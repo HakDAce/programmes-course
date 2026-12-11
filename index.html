@@ -58,20 +58,25 @@ header p{margin:4px 0 16px;color:#b9b2a8}
 .s{all:unset;cursor:pointer;display:block;border-radius:10px;padding:8px;background:var(--bg);border-left:6px solid var(--t);min-height:44px;box-sizing:border-box}
 .s:focus-visible{outline:3px solid var(--acc)}
 .s .k{font-family:"Barlow Condensed";font-weight:700;font-size:22px;line-height:1}
-.s .ty{font-size:13px;color:var(--mute)}
-.s.done{background:var(--t);color:#fff}.s.done .ty{color:#fff;opacity:.9}
+.s .ty{font-size:14px;font-weight:600}
+.s .mt{font-size:13px;color:var(--mute);line-height:1.35}
+.s.done .mt{color:#fff;opacity:.9}
+.s.done{background:var(--t);color:#fff}
 .s.done .k::after{content:" ✓"}
 @media(max-width:760px){#days{grid-template-columns:minmax(0,1fr)}.day{min-height:0;flex-direction:row;align-items:center;flex-wrap:wrap}.day .d{width:56px}.day .s{flex:1}.rest{margin:0}}
 .blocs{padding-block:24px 40px;border-top:1px solid var(--line)}
 .blocs h3{font-size:24px;margin-bottom:12px}
-.wk{all:unset;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr) 96px;align-items:center;gap:10px;padding:6px 4px;border-radius:8px;width:100%;box-sizing:border-box}
+.chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:8px;overflow-x:auto;padding-bottom:4px}
+.wk{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:10px;box-sizing:border-box;min-width:44px}
 .wk:focus-visible{outline:3px solid var(--acc)}
 .wk[aria-current=true]{background:var(--card)}
-.wk span{font-weight:600}
-.wk .track{height:16px}
-.wk u{display:block;height:100%;background:var(--line);border-radius:6px;overflow:hidden}
-.wk u i{display:block;height:100%;background:var(--acc)}
-.wk em{font-style:normal;font-size:14px;color:var(--mute);text-align:right}
+.wk b{font-family:"Barlow Condensed";font-size:18px;line-height:1}
+.wk .col{height:150px;width:100%;max-width:56px;display:flex;align-items:flex-end}
+.wk u{display:flex;flex-direction:column;justify-content:flex-end;width:100%;background:var(--line);border-radius:8px 8px 3px 3px;overflow:hidden}
+.wk u i{display:block;width:100%;background:var(--acc)}
+.wk span{font-size:13px;font-weight:600}
+.wk em{font-style:normal;font-size:13px;color:var(--mute)}
+.chartnote{font-size:14px;color:var(--mute);margin-top:6px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:14px;color:var(--mute)}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--t);margin-right:6px;vertical-align:-1px}
 .msgbox{padding:40px 0;color:var(--mute);text-align:center}
@@ -83,7 +88,28 @@ textarea{min-height:90px}
 .btn.primary,.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .link{background:none;border:0;color:var(--acc);font-weight:600;min-height:44px;text-decoration:underline}
 .err{color:#d43c1a}
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+.but{border-left:4px solid var(--acc);padding:6px 0 6px 12px;font-weight:500}
+.wsum{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:15px;margin:-6px 0 14px}
+.wsum b{color:var(--ink);font-family:"Barlow Condensed";font-size:20px}
+#install{background:var(--card);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+/* iPhone et petits écrans */
+html{-webkit-text-size-adjust:100%}
+button,.s,.wk{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:600px){
+ header{padding-top:max(14px,env(safe-area-inset-top))}
+ header h1{font-size:30px}
+ header p{font-size:14px;margin-bottom:10px}
+ .top button{padding:6px 10px;font-size:14px}
+ .weeknav{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:10px 8px;margin-inline:-16px;padding-inline:16px;border-bottom:1px solid var(--line)}
+ .weeknav h2{font-size:22px}
+ .weeknav .sub{font-size:13px}
+ .prog{margin-top:12px}
+ dialog{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .dh h3{font-size:26px}
+ .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
 dialog::backdrop{background:#0008}
 .dh{padding:18px 20px;background:var(--t,var(--band));color:#fff}
 .dh .ty{font-size:14px;opacity:.9}
@@ -109,6 +135,7 @@ dialog::backdrop{background:#0008}
 </div></header>
 
 <main class="wrap">
+<div id="install" hidden><span>Sur iPhone : touche <b>Partager</b> puis <b>Sur l'écran d'accueil</b> pour l'avoir comme une appli.</span><button class="btn" id="instOk">OK</button></div>
 <p class="msgbox" id="configMsg" hidden>Configuration manquante : remplis le fichier config.js avec la config Firebase.</p>
 <p class="msgbox" id="status">Chargement…</p>
 
@@ -134,11 +161,13 @@ dialog::backdrop{background:#0008}
 <button class="nav" id="next" aria-label="Semaine suivante">›</button>
 </div>
 <div class="prog"><div class="bar"><i id="wbar" style="width:0"></i></div><b id="wkm"></b></div>
+<div class="wsum" id="wsum"></div>
 <div id="days"></div>
 <p class="msgbox" id="empty" hidden>Pas encore de séance ici. Ton programme arrive : le coach le prépare.</p>
 <section class="blocs" id="blocs">
 <h3>Le programme en un coup d'œil</h3>
-<div id="weeks"></div>
+<div class="chart" id="weeks"></div>
+<p class="chartnote">Hauteur = km prévus dans la semaine, orange = km faits. Touche une semaine pour l'ouvrir.</p>
 <div class="legend"><span style="--t:var(--facile)">Facile</span><span style="--t:var(--ld)">Lignes droites, fartlek</span><span style="--t:var(--qualite)">Soutenu</span><span style="--t:var(--long)">Sortie longue, trail</span></div>
 </section>
 </section>
@@ -148,10 +177,11 @@ dialog::backdrop{background:#0008}
 <div class="dh" id="dh"><div class="ty" id="dty"></div><h3 id="dt"></h3></div>
 <div class="db">
 <div class="facts" id="dfacts"></div>
+<p class="but" id="dbut" hidden></p>
 <div class="cons" id="dcons"></div>
 <div id="runnerZone" class="db" style="padding:0">
 <div class="row"><button class="btn" id="bfait">Marquer comme faite</button></div>
-<div><div style="font-weight:600;margin-bottom:6px">Ressenti (1 = très dur, 5 = facile)</div><div class="row stars" id="stars"></div></div>
+<div><div style="font-weight:600;margin-bottom:6px">Difficulté ressentie (1 = facile, 5 = très dur)</div><div class="row stars" id="stars"></div></div>
 <div><label for="note" style="font-weight:600">Note pour le coach</label><textarea id="note" placeholder="Sensations, douleur, météo…"></textarea></div>
 </div>
 <div id="coachZone" class="coachnote" hidden></div>
@@ -203,6 +233,11 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const typ=t=>TYPES[t]||[t||"Séance","var(--facile)"];
 const km=s=>Number(s.km)||0;
 const fmt=n=>(Math.round(n*10)/10).toString().replace(".",",");
+// Durée estimée : km × milieu de la fourchette d'allure (ex. "6:00-6:30"), arrondie à 5 min
+const sec=t=>{const m=String(t).match(/(\d+):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):0};
+const mins=s=>{if(s.duree)return 0;const a=String(s.allure||"").match(/\d+:\d{2}/g);if(!a||!km(s))return 0;const v=a.reduce((x,y)=>x+sec(y),0)/a.length;return Math.max(5,Math.round(km(s)*v/60/5)*5)};
+const hm=m=>m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`:`${m} min`;
+const dur=s=>s.duree||(mins(s)?"≈ "+hm(mins(s)):"");
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const today=()=>ds(new Date());
 
@@ -277,20 +312,25 @@ function render(){
   $("wsub").textContent=wk.find(s=>s.semaine)?.semaine||(wk.length?"":"Pas de séance prévue");
   const tot=wk.reduce((a,s)=>a+km(s),0),dn=wk.filter(s=>suivi[s.id]?.fait).reduce((a,s)=>a+km(s),0);
   $("wbar").style.width=tot?Math.round(dn/tot*100)+"%":"0";$("wkm").textContent=tot?`${fmt(dn)} / ${fmt(tot)} km`:"";
+  const tm=wk.reduce((a,s)=>a+mins(s),0),nd=wk.filter(s=>suivi[s.id]?.fait).length,rs=wk.map(s=>suivi[s.id]?.ressenti).filter(Boolean);
+  $("wsum").innerHTML=wk.length?[`<span><b>${nd}/${wk.length}</b> séances faites</span>`,tm?`<span><b>${hm(tm)}</b> de course prévues</span>`:"",rs.length?`<span>difficulté moyenne <b>${fmt(rs.reduce((a,b)=>a+b,0)/rs.length)}/5</b></span>`:""].join(""):"";
   $("days").innerHTML=Array.from({length:7},(_,i)=>{const d=add(monday,i),k=ds(d),ss=wk.filter(s=>s.date===k);
     return `<div class="day${k===t?" today":""}"><div class="d">${JOURS[i]}<b>${d.getDate()}</b></div>${ss.length?ss.map(card).join(""):'<div class="rest">Repos</div>'}</div>`}).join("");
   const g={};list.forEach(s=>{const m=ds(mon(pd(s.date)));(g[m]=g[m]||[]).push(s)});
   const keys=Object.keys(g).sort(),max=Math.max(1,...keys.map(k=>g[k].reduce((a,s)=>a+km(s),0)));
   $("weeks").innerHTML=keys.map(k=>{const ss=g[k],to=ss.reduce((a,s)=>a+km(s),0),d0=ss.filter(s=>suivi[s.id]?.fait).reduce((a,s)=>a+km(s),0),d=pd(k);
-    return `<button class="wk" data-w="${k}" aria-current="${k===ds(monday)}"><span>${d.getDate()} ${MOIS[d.getMonth()]}</span><div class="track"><u style="width:${to/max*100}%"><i style="width:${to?d0/to*100:0}%"></i></u></div><em>${fmt(d0)} / ${fmt(to)} km</em></button>`}).join("");
+    const lab=(ss.find(s=>s.semaine)?.semaine||"").split("·")[0].trim();
+    return `<button class="wk" data-w="${k}" aria-current="${k===ds(monday)}" aria-label="Semaine du ${d.getDate()} ${MOIS[d.getMonth()]} : ${fmt(d0)} sur ${fmt(to)} km"><b>${fmt(to)}</b><div class="col"><u style="height:${Math.max(4,to/max*100)}%"><i style="height:${to?d0/to*100:0}%"></i></u></div><span>${esc(lab)||d.getDate()+"/"+(d.getMonth()+1)}</span><em>${d.getDate()}/${d.getMonth()+1}</em></button>`}).join("");
 }
 function card(s){const[t,c]=typ(s.type),f=suivi[s.id]?.fait;
-  return `<button class="s${f?" done":""}" style="--t:${c}" data-s="${esc(s.id)}"><div class="k">${s.km?esc(fmt(km(s)))+" km":esc(s.duree||"")}</div><div class="ty">${esc(s.titre||t)}</div></button>`}
+  const m=[dur(s),s.allure?s.allure+(/km/.test(s.allure)?"":" /km"):"",s.cible?"FC "+s.cible:"",s.dplus?s.dplus+" m D+":""].filter(Boolean);
+  return `<button class="s${f?" done":""}" style="--t:${c}" data-s="${esc(s.id)}"><div class="k">${s.km?esc(fmt(km(s)))+" km":esc(s.duree||"")}</div><div class="ty">${esc(s.titre||t)}</div>${m.length?`<div class="mt">${m.map(esc).join(" · ")}</div>`:""}</button>`}
 
 // --- Fiche séance ---
 function openS(id){const s=seances.find(x=>x.id===id);if(!s)return;open=s;const[t,c]=typ(s.type),d=pd(s.date);
   $("dh").style.setProperty("--t",c);$("dty").textContent=`${t} · ${JOURS[(d.getDay()+6)%7]} ${d.getDate()} ${MOIS[d.getMonth()]}`;$("dt").textContent=s.titre||t;
-  $("dfacts").innerHTML=[["Distance",s.km?fmt(km(s))+" km":""],["Durée",s.duree],["Cible",s.cible]].filter(x=>x[1]).map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("");
+  $("dfacts").innerHTML=[["Distance",s.km?fmt(km(s))+" km":""],["Durée",dur(s)],["Allure",s.allure?s.allure+(/km/.test(s.allure)?"":" /km"):""],["Fréquence cardiaque",s.cible],["Dénivelé",s.dplus?s.dplus+" m D+":""],["Terrain",s.terrain]].filter(x=>x[1]).map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("");
+  $("dbut").hidden=!s.but;$("dbut").textContent=s.but?"Pourquoi cette séance : "+s.but:"";
   $("dcons").textContent=s.consignes||"";$("note").value=suivi[s.id]?.note||"";$("dstat").textContent="";
   const own=cur===me?.uid;$("runnerZone").hidden=!own;$("coachZone").hidden=own;dlgState();$("dlg").showModal()}
 function dlgState(){const u=suivi[open.id]||{};
@@ -336,6 +376,14 @@ $("next").onclick=()=>{if(monday){monday=add(monday,7);render()}};
 $("bfait").onclick=()=>save({fait:!(suivi[open.id]?.fait)});
 $("note").onchange=()=>save({note:$("note").value.slice(0,1000)});
 $("bclose").onclick=()=>$("dlg").close();
+// Glisser à gauche / à droite sur le planning pour changer de semaine
+let tx=null,ty=0;$("days").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$("days").addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?$("next"):$("prev")).click()},{passive:true});
+// Fermer une fiche en touchant le fond
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
+// Conseil d'installation sur iPhone (Safari, hors écran d'accueil)
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!ls.get("installOk"))$("install").hidden=false;
+$("instOk").onclick=()=>{ls.set("installOk","1");$("install").hidden=true};
 document.addEventListener("keydown",e=>{if(document.querySelector("dialog[open]")||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
 }
 </script>
