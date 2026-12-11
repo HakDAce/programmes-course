@@ -41,6 +41,15 @@ header p{margin:4px 0 16px;color:#b9b2a8}
 #who button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 #who small{display:block;font-weight:400;font-size:13px;opacity:.8}
 .coachbar{display:flex;gap:8px;flex-wrap:wrap;padding-top:14px}
+.s.libre{--t:#8a8580;background:var(--bg);border-left-style:dashed}
+.reel{background:var(--card);border-radius:10px;padding:10px 12px;font-weight:600}
+.reel small{display:block;font-weight:400;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid2 label,.lab{display:grid;gap:4px;font-size:14px;font-weight:600}
+select.field{appearance:auto}
+.file{display:grid;gap:6px;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:12px}
+.file input{font:15px Barlow,sans-serif}
+.map{height:240px;border-radius:12px;overflow:hidden;background:var(--card);z-index:0}
 .weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:18px 10px}
 .weeknav h2{font-size:clamp(26px,4.5vw,34px);text-align:center}
 .weeknav .sub{text-align:center;color:var(--mute);font-size:15px}
@@ -151,6 +160,7 @@ dialog::backdrop{background:#0008}
 </form>
 
 <section id="app" hidden>
+<div class="coachbar" id="ownbar" hidden><button class="btn primary" id="bAct">+ Ajouter une sortie</button></div>
 <div class="coachbar" id="coachbar" hidden>
 <button class="btn primary" id="bImport">Importer des séances</button>
 <button class="btn" id="bProfil">Prénom et niveau</button>
@@ -178,14 +188,39 @@ dialog::backdrop{background:#0008}
 <div class="db">
 <div class="facts" id="dfacts"></div>
 <p class="but" id="dbut" hidden></p>
+<div class="reel" id="dreel" hidden></div>
+<div class="map" id="dmap" hidden></div>
 <div class="cons" id="dcons"></div>
 <div id="runnerZone" class="db" style="padding:0">
-<div class="row"><button class="btn" id="bfait">Marquer comme faite</button></div>
+<div class="row"><button class="btn" id="bfait">Marquer comme faite</button><button class="btn" id="bReel">Ajouter la sortie réelle</button></div>
 <div><div style="font-weight:600;margin-bottom:6px">Difficulté ressentie (1 = facile, 5 = très dur)</div><div class="row stars" id="stars"></div></div>
 <div><label for="note" style="font-weight:600">Note pour le coach</label><textarea id="note" placeholder="Sensations, douleur, météo…"></textarea></div>
 </div>
 <div id="coachZone" class="coachnote" hidden></div>
 <div class="row" style="justify-content:space-between"><span class="status" id="dstat"></span><button class="btn" id="bclose">Fermer</button></div>
+</div>
+</dialog>
+
+<dialog id="act" aria-labelledby="at">
+<div class="dh" style="--t:#8a8580"><div class="ty">Fichier Garmin ou saisie à la main</div><h3 id="at">Ajouter une sortie</h3></div>
+<div class="db">
+<div class="file" id="aFileZone"><label for="aFile" style="font-weight:600">Importer depuis Garmin</label>
+<input type="file" id="aFile" accept=".fit,.zip,.tcx,.gpx,application/zip,application/octet-stream,application/gpx+xml">
+<small style="color:var(--mute)">Garmin Connect > l'activité > ⚙ > « Exporter le fichier d'origine » (.zip ou .fit), ou TCX / GPX. Les champs se remplissent tout seuls.</small></div>
+<div class="grid2">
+<label>Date<input class="field" type="date" id="aDate"></label>
+<label>Type<select class="field" id="aType"><option value="facile">Footing facile</option><option value="long">Sortie longue</option><option value="trail">Trail</option><option value="soutenu">Soutenu / fractionné</option><option value="fartlek">Fartlek</option><option value="ld">Lignes droites</option><option value="autre">Autre</option></select></label>
+<label>Distance (km)<input class="field" id="aKm" inputmode="decimal" placeholder="8,2"></label>
+<label>Durée<input class="field" id="aDur" inputmode="numeric" placeholder="45:30 ou 1:05:00"></label>
+<label>FC moyenne (bpm)<input class="field" id="aFc" inputmode="numeric" placeholder="135"></label>
+<label>D+ (m)<input class="field" id="aDp" inputmode="numeric" placeholder="0"></label>
+</div>
+<p class="status" id="aCalc" style="margin:0"></p>
+<div class="map" id="amap" hidden></div>
+<label class="lab">Séance du programme<select class="field" id="aLink"></select></label>
+<div><div style="font-weight:600;margin-bottom:6px">Difficulté ressentie (1 = facile, 5 = très dur)</div><div class="row stars" id="aStars"></div></div>
+<label class="lab">Note<textarea id="aNote" placeholder="Sensations, météo, douleur…"></textarea></label>
+<div class="row" style="justify-content:space-between"><span class="status" id="aStat"></span><span class="row"><button class="btn" id="aDel" hidden>Supprimer</button><button class="btn" id="aClose">Fermer</button><button class="btn primary" id="aGo">Enregistrer</button></span></div>
 </div>
 </dialog>
 
@@ -232,6 +267,12 @@ const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const typ=t=>TYPES[t]||[t||"Séance","var(--facile)"];
 const km=s=>Number(s.km)||0;
+// Km réellement courus : ceux de la sortie enregistrée si elle existe, sinon ceux prévus
+const kmFait=s=>{const u=suivi[s.id];return u?.fait?(Number(u.reel?.km)||km(s)):0};
+const libres=()=>Object.entries(suivi).filter(([,v])=>v.libre&&v.date).map(([id,v])=>({id,...v}));
+const pace=(km,sec)=>{if(!km||!sec)return"";const p=Math.round(sec/km);return Math.floor(p/60)+":"+String(p%60).padStart(2,"0")+" /km"};
+const hms=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+const reelTxt=(r,noKm)=>r?[r.km&&!noKm?fmt(Number(r.km))+" km":"",r.sec?hms(r.sec):"",pace(Number(r.km),r.sec),r.fc?"FC "+r.fc:"",r.dplus?r.dplus+" m D+":""].filter(Boolean).join(" · "):"";
 const fmt=n=>(Math.round(n*10)/10).toString().replace(".",",");
 // Durée estimée : km × milieu de la fourchette d'allure (ex. "6:00-6:30"), arrondie à 5 min
 const sec=t=>{const m=String(t).match(/(\d+):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):0};
@@ -294,7 +335,7 @@ function select(id){
   const err=e=>showMsg(e.code==="permission-denied"?"Accès refusé à ce programme (règles Firestore).":"Données indisponibles.");
   unsubCur.push(fs.collection("coureurs").doc(id).collection("seances").onSnapshot(s=>{seances=s.docs.map(d=>({id:d.id,...d.data()}));a=1;go()},err));
   unsubCur.push(fs.collection("coureurs").doc(id).collection("suivi").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());suivi=o;b=1;go();if(open&&$("dlg").open)dlgState()},err));
-  renderWho();
+  $("ownbar").hidden=cur!==me?.uid;renderWho();
 }
 const mine=()=>seances.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ordre||0)-(b.ordre||0));
 function pickWeek(){const l=mine(),t=mon(new Date());if(!l.length){monday=t;return}
@@ -310,26 +351,31 @@ function render(){
   $("wtitle").textContent=`Semaine du ${monday.getDate()} ${MOIS[monday.getMonth()]} au ${end.getDate()} ${MOIS[end.getMonth()]}`;
   const wk=list.filter(s=>s.date>=ds(monday)&&s.date<=ds(end));
   $("wsub").textContent=wk.find(s=>s.semaine)?.semaine||(wk.length?"":"Pas de séance prévue");
-  const tot=wk.reduce((a,s)=>a+km(s),0),dn=wk.filter(s=>suivi[s.id]?.fait).reduce((a,s)=>a+km(s),0);
-  $("wbar").style.width=tot?Math.round(dn/tot*100)+"%":"0";$("wkm").textContent=tot?`${fmt(dn)} / ${fmt(tot)} km`:"";
+  const lw=libres().filter(a=>a.date>=ds(monday)&&a.date<=ds(end));
+  const tot=wk.reduce((a,s)=>a+km(s),0),dn=wk.reduce((a,s)=>a+kmFait(s),0)+lw.reduce((a,x)=>a+(Number(x.reel?.km)||0),0);
+  $("wbar").style.width=tot?Math.min(100,Math.round(dn/tot*100))+"%":"0";$("wkm").textContent=tot?`${fmt(dn)} / ${fmt(tot)} km`:dn?`${fmt(dn)} km`:"";
   const tm=wk.reduce((a,s)=>a+mins(s),0),nd=wk.filter(s=>suivi[s.id]?.fait).length,rs=wk.map(s=>suivi[s.id]?.ressenti).filter(Boolean);
   $("wsum").innerHTML=wk.length?[`<span><b>${nd}/${wk.length}</b> séances faites</span>`,tm?`<span><b>${hm(tm)}</b> de course prévues</span>`:"",rs.length?`<span>difficulté moyenne <b>${fmt(rs.reduce((a,b)=>a+b,0)/rs.length)}/5</b></span>`:""].join(""):"";
-  $("days").innerHTML=Array.from({length:7},(_,i)=>{const d=add(monday,i),k=ds(d),ss=wk.filter(s=>s.date===k);
-    return `<div class="day${k===t?" today":""}"><div class="d">${JOURS[i]}<b>${d.getDate()}</b></div>${ss.length?ss.map(card).join(""):'<div class="rest">Repos</div>'}</div>`}).join("");
-  const g={};list.forEach(s=>{const m=ds(mon(pd(s.date)));(g[m]=g[m]||[]).push(s)});
+  $("days").innerHTML=Array.from({length:7},(_,i)=>{const d=add(monday,i),k=ds(d),ss=wk.filter(s=>s.date===k),ll=lw.filter(a=>a.date===k);
+    return `<div class="day${k===t?" today":""}"><div class="d">${JOURS[i]}<b>${d.getDate()}</b></div>${ss.length||ll.length?ss.map(card).join("")+ll.map(cardLibre).join(""):'<div class="rest">Repos</div>'}</div>`}).join("");
+  const g={},gl={};list.forEach(s=>{const m=ds(mon(pd(s.date)));(g[m]=g[m]||[]).push(s)});libres().forEach(a=>{const m=ds(mon(pd(a.date)));gl[m]=(gl[m]||0)+(Number(a.reel?.km)||0)});
   const keys=Object.keys(g).sort(),max=Math.max(1,...keys.map(k=>g[k].reduce((a,s)=>a+km(s),0)));
-  $("weeks").innerHTML=keys.map(k=>{const ss=g[k],to=ss.reduce((a,s)=>a+km(s),0),d0=ss.filter(s=>suivi[s.id]?.fait).reduce((a,s)=>a+km(s),0),d=pd(k);
+  $("weeks").innerHTML=keys.map(k=>{const ss=g[k],to=ss.reduce((a,s)=>a+km(s),0),d0=ss.reduce((a,s)=>a+kmFait(s),0)+(gl[k]||0),d=pd(k);
     const lab=(ss.find(s=>s.semaine)?.semaine||"").split("·")[0].trim();
-    return `<button class="wk" data-w="${k}" aria-current="${k===ds(monday)}" aria-label="Semaine du ${d.getDate()} ${MOIS[d.getMonth()]} : ${fmt(d0)} sur ${fmt(to)} km"><b>${fmt(to)}</b><div class="col"><u style="height:${Math.max(4,to/max*100)}%"><i style="height:${to?d0/to*100:0}%"></i></u></div><span>${esc(lab)||d.getDate()+"/"+(d.getMonth()+1)}</span><em>${d.getDate()}/${d.getMonth()+1}</em></button>`}).join("");
+    return `<button class="wk" data-w="${k}" aria-current="${k===ds(monday)}" aria-label="Semaine du ${d.getDate()} ${MOIS[d.getMonth()]} : ${fmt(d0)} sur ${fmt(to)} km"><b>${fmt(to)}</b><div class="col"><u style="height:${Math.max(4,to/max*100)}%"><i style="height:${to?Math.min(100,d0/to*100):0}%"></i></u></div><span>${esc(lab)||d.getDate()+"/"+(d.getMonth()+1)}</span><em>${d.getDate()}/${d.getMonth()+1}</em></button>`}).join("");
 }
 function card(s){const[t,c]=typ(s.type),f=suivi[s.id]?.fait;
   const m=[dur(s),s.allure?s.allure+(/km/.test(s.allure)?"":" /km"):"",s.cible?"FC "+s.cible:"",s.dplus?s.dplus+" m D+":""].filter(Boolean);
-  return `<button class="s${f?" done":""}" style="--t:${c}" data-s="${esc(s.id)}"><div class="k">${s.km?esc(fmt(km(s)))+" km":esc(s.duree||"")}</div><div class="ty">${esc(s.titre||t)}</div>${m.length?`<div class="mt">${m.map(esc).join(" · ")}</div>`:""}</button>`}
+  const r=suivi[s.id]?.reel;if(f&&r)m.splice(0,m.length,reelTxt(r,true));
+  return `<button class="s${f?" done":""}" style="--t:${c}" data-s="${esc(s.id)}"><div class="k">${f&&r?.km?esc(fmt(Number(r.km)))+" km":s.km?esc(fmt(km(s)))+" km":esc(s.duree||"")}</div><div class="ty">${esc(s.titre||t)}</div>${m.length?`<div class="mt">${m.map(esc).join(" · ")}</div>`:""}</button>`}
+
+function cardLibre(a){return `<button class="s libre" data-a="${esc(a.id)}"><div class="k">${a.reel?.km?esc(fmt(Number(a.reel.km)))+" km":"Sortie"}</div><div class="ty">Sortie hors programme</div><div class="mt">${esc(reelTxt(a.reel,true))}</div></button>`}
 
 // --- Fiche séance ---
 function openS(id){const s=seances.find(x=>x.id===id);if(!s)return;open=s;const[t,c]=typ(s.type),d=pd(s.date);
   $("dh").style.setProperty("--t",c);$("dty").textContent=`${t} · ${JOURS[(d.getDay()+6)%7]} ${d.getDate()} ${MOIS[d.getMonth()]}`;$("dt").textContent=s.titre||t;
   $("dfacts").innerHTML=[["Distance",s.km?fmt(km(s))+" km":""],["Durée",dur(s)],["Allure",s.allure?s.allure+(/km/.test(s.allure)?"":" /km"):""],["Fréquence cardiaque",s.cible],["Dénivelé",s.dplus?s.dplus+" m D+":""],["Terrain",s.terrain]].filter(x=>x[1]).map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("");
+  const rr=suivi[s.id]?.reel;setTimeout(()=>showMap("dmap",rr?.trace),0);$("dreel").hidden=!rr;$("dreel").innerHTML=rr?`<small>Réalisé${rr.source?" ("+esc(rr.source)+")":""}</small>${esc(reelTxt(rr))}`:"";
   $("dbut").hidden=!s.but;$("dbut").textContent=s.but?"Pourquoi cette séance : "+s.but:"";
   $("dcons").textContent=s.consignes||"";$("note").value=suivi[s.id]?.note||"";$("dstat").textContent="";
   const own=cur===me?.uid;$("runnerZone").hidden=!own;$("coachZone").hidden=own;dlgState();$("dlg").showModal()}
@@ -342,6 +388,107 @@ async function save(p){if(!open||busy||cur!==me?.uid)return;busy=true;$("dstat")
   const id=open.id,next={...(suivi[id]||{}),...p,maj:Date.now()};
   try{await fs.collection("coureurs").doc(cur).collection("suivi").doc(id).set(next);suivi[id]=next;$("dstat").textContent="Enregistré";dlgState();render()}
   catch(e){$("dstat").textContent="Pas enregistré : "+(e.code==="permission-denied"?"accès refusé.":"réessaie.")}busy=false}
+
+// --- Carte du parcours (Leaflet + fond OpenStreetMap, chargés seulement si besoin) ---
+let mapObj={};
+function loadLeaflet(){if(window.L)return Promise.resolve(window.L);return new Promise((ok,ko)=>{
+  const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);
+  const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";sc.onload=()=>ok(window.L);sc.onerror=ko;document.head.appendChild(sc)})}
+async function showMap(el,flat){
+  const box=$(el);if(mapObj[el]){mapObj[el].remove();delete mapObj[el]}
+  if(!Array.isArray(flat)||flat.length<4){box.hidden=true;return}box.hidden=false;
+  try{const L=await loadLeaflet(),ll=[];for(let i=0;i+1<flat.length;i+=2)ll.push([flat[i],flat[i+1]]);
+    const m=L.map(box,{zoomControl:false,attributionControl:true});mapObj[el]=m;
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(m);
+    const line=L.polyline(ll,{color:"#ff5a1f",weight:4}).addTo(m);
+    L.circleMarker(ll[0],{radius:6,color:"#fff",weight:2,fillColor:"#1c1b1a",fillOpacity:1}).addTo(m);
+    setTimeout(()=>{m.invalidateSize();m.fitBounds(line.getBounds(),{padding:[16,16]})},50)}
+  catch(e){box.hidden=true}}
+
+// --- Ajouter une sortie (fichier Garmin ou saisie) ---
+let aEdit=null,aR=null,aSrc="",aTrace=null;
+const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return isFinite(n)&&n>0?n:0};
+const parseDur=v=>{const p=String(v||"").trim().split(":").map(Number);if(p.some(isNaN)||!p[0]&&p.length===1)return 0;
+  return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]*60};
+function aLinks(date,sel){const ss=seances.filter(s=>s.date===date);
+  $("aLink").innerHTML=ss.map(s=>`<option value="${esc(s.id)}">${esc((s.titre||typ(s.type)[0])+(s.km?" · "+fmt(km(s))+" km":""))}</option>`).join("")+`<option value="">Sortie hors programme</option>`;
+  $("aLink").value=sel!==undefined?sel:(ss[0]?.id||"")}
+function aStars(){$("aStars").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-ar="${n}" class="${aR===n?"on":""}" aria-label="Difficulté ${n}">${n}</button>`).join("")}
+function aCalc(){const k=num($("aKm").value),sec=parseDur($("aDur").value);$("aCalc").textContent=k&&sec?"Allure moyenne : "+pace(k,sec):""}
+function openAct(id,forS){
+  const v=id?suivi[id]:forS?{date:forS.date,type:forS.type,...(suivi[forS.id]||{})}:null;aEdit=id||null;aSrc=v?.reel?.source||"";aR=v?.ressenti||null;aTrace=v?.reel?.trace||null;
+  const own=cur===me?.uid;$("aGo").hidden=!own;$("aFileZone").hidden=!own;$("aDel").hidden=!(own&&id);
+  $("aDate").value=v?.date||today();$("aType").value=v?.type||"facile";$("aKm").value=v?.reel?.km?String(v.reel.km).replace(".",","):"";
+  $("aDur").value=v?.reel?.sec?hms(v.reel.sec):"";$("aFc").value=v?.reel?.fc||"";$("aDp").value=v?.reel?.dplus||"";$("aNote").value=v?.note||"";
+  $("aFile").value="";$("aStat").textContent="";aLinks($("aDate").value,forS?forS.id:id?"":undefined);aStars();aCalc();$("act").showModal();showMap("amap",aTrace)}
+$("bAct").onclick=()=>openAct(null);
+$("aDate").onchange=()=>aLinks($("aDate").value);
+$("aKm").oninput=aCalc;$("aDur").oninput=aCalc;
+$("aClose").onclick=()=>$("act").close();
+$("act").addEventListener("click",e=>{const b=e.target.closest("[data-ar]");if(b){aR=Number(b.dataset.ar);aStars()}});
+$("aFile").onchange=async()=>{const f=$("aFile").files[0];if(!f)return;$("aStat").textContent="Lecture du fichier…";
+  try{const r=await readActivity(f);if(!r||!r.km&&!r.sec)throw new Error("vide");
+    if(r.date){$("aDate").value=r.date;aLinks(r.date)}if(r.km)$("aKm").value=fmt(r.km);if(r.sec)$("aDur").value=hms(r.sec);
+    if(r.fc)$("aFc").value=r.fc;if(r.dplus!=null)$("aDp").value=r.dplus;aSrc="Garmin ."+r.fmt;aTrace=r.trace||null;aCalc();showMap("amap",aTrace);
+    $("aStat").textContent="Fichier lu : vérifie puis enregistre."}
+  catch(e){$("aStat").textContent="Fichier non reconnu : essaie l'export .zip / .fit, ou saisis à la main."}};
+$("aGo").onclick=async()=>{
+  const date=$("aDate").value,k=num($("aKm").value),sec=parseDur($("aDur").value);
+  if(!date){$("aStat").textContent="Indique la date.";return}if(!k&&!sec){$("aStat").textContent="Indique au moins la distance ou la durée.";return}
+  const reel={km:k?Math.round(k*100)/100:null,sec:sec||null,fc:Math.round(num($("aFc").value))||null,dplus:Math.round(num($("aDp").value))||null,source:aSrc||"saisie",...(aTrace?{trace:aTrace}:{})};
+  const link=$("aLink").value,col=fs.collection("coureurs").doc(cur).collection("suivi"),b=fs.batch();
+  const extra={ressenti:aR||null,note:$("aNote").value.slice(0,1000),maj:Date.now()};
+  if(link){b.set(col.doc(link),{...(suivi[link]||{}),...extra,fait:true,reel});if(aEdit)b.delete(col.doc(aEdit))}
+  else b.set(col.doc(aEdit||"a_"+date+"_"+Date.now()),{libre:true,date,type:$("aType").value,reel,...extra});
+  $("aStat").textContent="Enregistrement…";
+  try{await b.commit();$("act").close()}catch(e){$("aStat").textContent="Pas enregistré : "+(e.code==="permission-denied"?"accès refusé.":"réessaie.")}};
+$("aDel").onclick=async()=>{if(!aEdit)return;try{await fs.collection("coureurs").doc(cur).collection("suivi").doc(aEdit).delete();$("act").close()}catch(e){$("aStat").textContent="Suppression impossible."}};
+
+// --- Lecture des fichiers d'activité (.fit, .zip, .tcx, .gpx) ---
+async function readActivity(f){
+  const n=f.name.toLowerCase();
+  if(n.endsWith(".zip")){const Z=await loadZip(),z=await Z.loadAsync(f);const e=Object.values(z.files).find(x=>/\.(fit|tcx|gpx)$/i.test(x.name));if(!e)throw 0;
+    return e.name.toLowerCase().endsWith(".fit")?parseFit(await e.async("arraybuffer")):parseXml(await e.async("string"),e.name)}
+  if(n.endsWith(".fit"))return parseFit(await f.arrayBuffer());
+  return parseXml(await f.text(),n)}
+function loadZip(){return window.JSZip?Promise.resolve(window.JSZip):new Promise((ok,ko)=>{const sc=document.createElement("script");
+  sc.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";sc.onload=()=>ok(window.JSZip);sc.onerror=ko;document.head.appendChild(sc)})}
+// FIT : on lit le message « session » (n° 18) qui résume la sortie
+function parseFit(buf){
+  const v=new DataView(buf),hs=v.getUint8(0),end=Math.min(buf.byteLength,hs+v.getUint32(4,true));
+  if(String.fromCharCode(v.getUint8(8),v.getUint8(9),v.getUint8(10),v.getUint8(11))!==".FIT")throw 0;
+  const defs={},pts=[];let o=hs,ses=null;
+  const rd=(p,size,le)=>size===1?v.getUint8(p):size===2?v.getUint16(p,le):size===4?v.getUint32(p,le):null;
+  while(o<end){const h=v.getUint8(o++);
+    if(!(h&0x80)&&(h&0x40)){const loc=h&15,dev=h&0x20,le=v.getUint8(o+1)===0,g=v.getUint16(o+2,le),nf=v.getUint8(o+4);o+=5;
+      const fl=[];for(let i=0;i<nf;i++){fl.push([v.getUint8(o),v.getUint8(o+1)]);o+=3}
+      let dl=0;if(dev){const nd=v.getUint8(o++);for(let i=0;i<nd;i++){dl+=v.getUint8(o+1);o+=3}}
+      defs[loc]={g,le,fl,dl};continue}
+    const d=defs[h&0x80?(h>>5)&3:h&15];if(!d)throw 0;
+    if(d.g===18&&!ses){ses={};let p=o;for(const[num,size]of d.fl){ses[num]=rd(p,size,d.le);p+=size}}
+    if(d.g===20){let p=o,la=null,lo=null;for(const[num,size]of d.fl){if(size===4&&(num===0||num===1)){const x=v.getInt32(p,d.le);if(x!==0x7FFFFFFF){num?lo=x:la=x}}p+=size}
+      if(la!==null&&lo!==null)pts.push([la*180/2**31,lo*180/2**31])}
+    o+=d.fl.reduce((a,f)=>a+f[1],0)+d.dl}
+  if(!ses)throw 0;const ok=(x,bad)=>x!=null&&x!==bad?x:null;
+  const t=ok(ses[2],0xFFFFFFFF),dist=ok(ses[9],0xFFFFFFFF),tm=ok(ses[8],0xFFFFFFFF),fc=ok(ses[16],0xFF),up=ok(ses[22],0xFFFF);
+  return{fmt:"fit",date:t?ds(new Date((t+631065600)*1000)):null,km:dist?dist/100000:0,sec:tm?tm/1000:0,fc,dplus:up,trace:slim(pts)}}
+// Tracé allégé : 400 points max, 5 décimales (≈1 m), en liste plate [lat,lon,lat,lon…]
+function slim(pts){if(pts.length<2)return null;const st=Math.ceil(pts.length/400),o=[];for(let i=0;i<pts.length;i+=st)o.push(pts[i]);if(o[o.length-1]!==pts[pts.length-1])o.push(pts[pts.length-1]);return o.flatMap(([a,b])=>[Math.round(a*1e5)/1e5,Math.round(b*1e5)/1e5])}
+// TCX / GPX : on additionne la distance, le temps, la FC et la montée des points GPS
+function parseXml(txt,name){
+  const x=new DOMParser().parseFromString(txt,"application/xml"),q=(el,t)=>[...el.getElementsByTagNameNS("*",t)],val=(el,t)=>{const e=q(el,t)[0];return e?parseFloat(e.textContent):NaN};
+  let km=0,sec=0,fc=0,fcw=0,date=null;
+  const pts=q(x,"Trackpoint").length?q(x,"Trackpoint"):q(x,"trkpt");
+  const laps=q(x,"Lap");
+  if(laps.length){laps.forEach(l=>{const s=val(l,"TotalTimeSeconds")||0;km+=(val(l,"DistanceMeters")||0)/1000;sec+=s;const h=val(q(l,"AverageHeartRateBpm")[0]||l,"Value");if(h){fc+=h*s;fcw+=s}});
+    date=laps[0].getAttribute("StartTime")}
+  else{let prev=null;pts.forEach(p=>{const la=+p.getAttribute("lat"),lo=+p.getAttribute("lon");if(prev){const R=6371,dl=(la-prev[0])*Math.PI/180,dn=(lo-prev[1])*Math.PI/180,a=Math.sin(dl/2)**2+Math.cos(la*Math.PI/180)*Math.cos(prev[0]*Math.PI/180)*Math.sin(dn/2)**2;km+=2*R*Math.asin(Math.sqrt(a))}prev=[la,lo]});
+    const tt=pts.map(p=>q(p,"time")[0]?.textContent).filter(Boolean);if(tt.length>1)sec=(Date.parse(tt[tt.length-1])-Date.parse(tt[0]))/1000;date=tt[0]||null;
+    const hr=pts.map(p=>val(p,"hr")).filter(h=>h>0);if(hr.length){fc=hr.reduce((a,b)=>a+b,0);fcw=hr.length}}
+  // Montée : on ne compte que les hausses de plus de 2 m pour filtrer le bruit du GPS
+  let up=0,base=null;pts.forEach(p=>{const e=val(p,"AltitudeMeters")||val(p,"ele");if(isNaN(e))return;if(base===null||e<base)base=e;else if(e-base>2){up+=e-base;base=e}});
+  const tr=pts.map(p=>{const la=p.getAttribute("lat")??val(p,"LatitudeDegrees"),lo=p.getAttribute("lon")??val(p,"LongitudeDegrees");return[+la,+lo]}).filter(([a,b])=>isFinite(a)&&isFinite(b)&&(a||b));
+  return{fmt:name.toLowerCase().endsWith(".gpx")?"gpx":"tcx",date:date?ds(new Date(date)):null,km,sec,fc:fcw?Math.round(fc/fcw):null,dplus:Math.round(up),trace:slim(tr)}}
 
 // --- Import coach ---
 $("bImport").onclick=()=>{const c=coureurs.find(x=>x.id===cur);if(!c){return}$("iWho").textContent="Pour "+nom(c);$("iStat").textContent="";$("iTxt").value="";$("imp").showModal()};
@@ -368,6 +515,7 @@ $("pClose").onclick=()=>$("prof").close();
 document.addEventListener("click",e=>{
   const w=e.target.closest("#who button");if(w){select(w.dataset.id);return}
   const s=e.target.closest("[data-s]");if(s){openS(s.dataset.s);return}
+  const la=e.target.closest("[data-a]");if(la){openAct(la.dataset.a);return}
   const k=e.target.closest("[data-w]");if(k){monday=pd(k.dataset.w);render();scrollTo({top:0,behavior:"smooth"});return}
   const r=e.target.closest("[data-r]");if(r)save({ressenti:Number(r.dataset.r)});
 });
@@ -376,6 +524,7 @@ $("next").onclick=()=>{if(monday){monday=add(monday,7);render()}};
 $("bfait").onclick=()=>save({fait:!(suivi[open.id]?.fait)});
 $("note").onchange=()=>save({note:$("note").value.slice(0,1000)});
 $("bclose").onclick=()=>$("dlg").close();
+$("bReel").onclick=()=>{const s0=open;$("dlg").close();openAct(null,s0)};
 // Glisser à gauche / à droite sur le planning pour changer de semaine
 let tx=null,ty=0;$("days").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 $("days").addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?$("next"):$("prev")).click()},{passive:true});

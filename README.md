@@ -17,6 +17,7 @@ Appli (PWA) des programmes d'entraînement course à pied de la famille. Chaque 
 - Chaque proche ouvre l'appli, crée son compte (prénom, e-mail, mot de passe) et apparaît dans la vue coach.
 - Le coach choisit le coureur > **Importer des séances** > colle le bloc JSON donné par Claude.
 - Le coureur coche ses séances, note son ressenti (1-5) et laisse un mot au coach.
+- **+ Ajouter une sortie** : import d'un fichier Garmin (.zip / .fit « fichier d'origine », .tcx, .gpx) ou saisie à la main. La sortie est reliée à la séance du jour (km, durée, allure, FC, D+ réels) ou enregistrée « hors programme ». Le parcours GPS s'affiche sur une carte (OpenStreetMap).
 
 ## Format d'import
 
